@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>换新电脑后怎么搬走雷电模拟器存档：可复现的迁移与重装顺序</title>
+<meta name="description" content="Windows 桌面端安卓模拟器迁移实测笔记：实例目录与按键配置怎么搬、新机安装顺序、导入后必改的三处参数，以及启动卡 94%、黑屏、触控失灵的排查顺序。">
+<meta name="robots" content="index, follow">
+<style>
+body{margin:0;font:16px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:#1b1f24;background:#f6f7f9}
+main{max-width:820px;margin:0 auto;padding:48px 20px 72px}
+h1{font-size:28px;line-height:1.35;margin:0 0 8px}
+.sub{color:#5b6672;font-size:14px;margin:0 0 28px}
+h2{font-size:19px;margin:36px 0 10px;padding-left:10px;border-left:4px solid #2f6feb}
+p{margin:0 0 14px}
+figure{margin:22px 0}
+img{width:100%!important;height:auto;border-radius:10px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+figcaption{font-size:13px;color:#6b7682;margin-top:8px}
+a{color:#1a56db;text-decoration:underline}
+.note{background:#fff;border:1px solid #e3e7ec;border-radius:10px;padding:14px 16px;font-size:14px;color:#414b56}
+</style>
+</head>
+<body>
+<main>
+<h1>换新电脑后怎么搬走雷电模拟器存档</h1>
+<p class="sub">一份可复现的迁移与重装顺序 · ldmnq 桌面实测笔记 · 2026-12-30</p>
+
+<figure>
+<img src="ldmnq-14-overview-cover.jpg" alt="雷电模拟器 14 桌面实例概览截图">
+<figcaption>雷电14 在 Windows 11 上的实例概览，迁移前先确认窗口数量与实例目录是否对齐。</figcaption>
+</figure>
+
+<h2>一、先确认要搬的到底是哪几个文件夹</h2>
+<p>换机器时最容易犯的错，是只把安装包拷过去，以为存档会跟着走。实际上一份能直接用的迁移包由三部分组成：实例目录、共享的按键配置、以及账号文件。实例目录一般落在安装目录下的 vms 文件夹里，每个子文件夹对应一个窗口；按键配置在 config 目录里按游戏包名分文件存放。</p>
+<p>动手前先在旧机上关掉全部窗口并退出托盘进程，否则 vms 里的磁盘镜像还在写入状态，拷一半就会出现打不开的坏档。校验办法很简单：拷贝完成后对比两边文件夹的总字节数，数字一致再往新机放。安装目录与首次启动的完整步骤可以参考 <a href="https://sq-ldmnq.com/guide-install">雷电模拟器安装与目录说明</a>。</p>
+
+<h2>二、新机上的安装顺序决定后面会不会掉帧</h2>
+<p>新机先装驱动再装模拟器，顺序颠倒会留下显卡调用异常。装完之后不要急着导入存档，先开一个空实例跑十分钟，观察任务管理器里的 CPU 与显存占用是否平稳。这一步是为了拿到干净的基线，后面导入存档如果出现掉帧，就能确定是配置问题而不是硬件问题。</p>
+<p>虚拟化开关要单独确认。BIOS 里的 VT 与 Hyper-V 冲突是老问题，Win11 默认开启的内存完整性也会抢占虚拟化资源，关掉之后同一实例的 CPU 占用通常能降一截。参数与开关位置的对照写在 <a href="https://sq-ldmnq.com/ldplayer-features">雷电模拟器功能与配置总览</a>。</p>
+
+<figure>
+<img src="ldmnq-14-hero-showcase.jpg" alt="雷电模拟器 14 实机运行画面">
+<figcaption>导入存档后用同一个游戏跑一遍，帧率曲线能直接反映配置是否被正确继承。</figcaption>
+</figure>
+
+<h2>三、导入后必须重做的三件事</h2>
+<p>存档到位不代表能用。第一是分辨率与 DPI：新机屏幕比例不同，同一份配置会被拉伸，画面模糊但帧率虚高。第二是按键映射的坐标基准，导入后要在按键编辑器里逐个点一遍，确认落点和屏幕上看到的位置一致。第三是帧率上限，雷电14 的默认上限在部分机型上会被锁在 60，需要手动打开高帧选项。</p>
+
+<h2>四、迁移后常见故障与判断顺序</h2>
+<p>启动卡在 94% 多半是虚拟化没开或者旧镜像残留；黑屏但进程存在通常是显卡驱动与渲染模式不匹配，切到另一个渲染后端即可验证；能进游戏但触控失灵，检查按键配置是否被新实例覆盖。三者的共同点是都能用「换一个变量再看一次」的方式定位，不要同时改两个参数。</p>
+<p>同一台机器跑多个实例时，内存带宽比核心数更早成为瓶颈，把实例数控制在物理内存的三分之一以内，稳定性会明显好于硬撑。这套顺序在雷电9 与雷电14 上通用，只是高帧选项的位置不同。</p>
+
+<p class="note">本页是一次迁移过程的存档记录，参数随机器配置变化，请以自己机器的实测结果为准。</p>
+</main>
+</body>
+</html>
+
